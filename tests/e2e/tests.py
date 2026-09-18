@@ -2,6 +2,7 @@ import pytest
 import time
 import subprocess
 import unittest
+import uuid
 
 from . import setup_e2e
 
@@ -90,9 +91,20 @@ class E2ETests(unittest.TestCase):
             print(e)
 
     def test_create_extract(self):
-        command = "createextracts"
-        arguments = [command, "-d", "Regional", "--project", "Samples", "--encrypt"]
-        _test_command(arguments)
+        ds_name = f"TEST-createextract-{uuid.uuid4().hex[:8]}"
+        project = "Default"
+        tdsx = "tests/assets/WorldIndicators.tdsx"
+
+        _test_command(["publish", tdsx, "-n", ds_name, "--project", project, "--overwrite"])
+        try:
+            _test_command(
+                ["createextracts", "-d", ds_name, "--project", project, "--encrypt", "--continue-if-exists"]
+            )
+        finally:
+            subprocess.run(
+                executable + ["delete", "--project", project, "--datasource", ds_name, debug_log, no_ssl],
+                check=False,
+            )
 
     def test_publish_export(self):
         command = "publish"
