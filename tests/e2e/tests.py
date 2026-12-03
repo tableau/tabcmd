@@ -98,9 +98,7 @@ class E2ETests(unittest.TestCase):
 
         _test_command(["publish", tdsx, "-n", ds_name, "--project", project, "--overwrite"])
         try:
-            _test_command(
-                ["createextracts", "-d", ds_name, "--project", project, "--encrypt", "--continue-if-exists"]
-            )
+            _test_command(["createextracts", "-d", ds_name, "--project", project, "--encrypt", "--continue-if-exists"])
         finally:
             subprocess.run(
                 executable + ["delete", "--project", project, "--datasource", ds_name, debug_log, no_ssl],
