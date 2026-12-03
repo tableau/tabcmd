@@ -1,3 +1,4 @@
+import os
 import pytest
 import time
 import subprocess
@@ -92,7 +93,7 @@ class E2ETests(unittest.TestCase):
 
     def test_create_extract(self):
         ds_name = f"TEST-createextract-{uuid.uuid4().hex[:8]}"
-        project = "Default"
+        project = os.environ.get("TABCMD_E2E_PROJECT", "Default")
         tdsx = "tests/assets/WorldIndicators.tdsx"
 
         _test_command(["publish", tdsx, "-n", ds_name, "--project", project, "--overwrite"])
