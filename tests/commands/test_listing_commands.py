@@ -1,5 +1,8 @@
 import argparse
+import datetime
 from unittest.mock import MagicMock, patch
+
+from tableauserverclient.server.exceptions import EndpointUnavailableError
 
 from tabcmd.commands.site.list_command import ListCommand
 from tabcmd.commands.site.list_sites_command import ListSiteCommand
@@ -238,3 +241,146 @@ class LocalizedStringKeysTests(unittest.TestCase):
         self.assertNotIn(",", header)
         self.assertTrue(isinstance(header, str))
         self.assertGreater(len(header), 0)
+
+
+def _revision(number, current=False, notes=None):
+    revision = MagicMock()
+    revision.revision_number = number
+    revision.created_at = datetime.datetime(2026, 11, 2, 9, 15, tzinfo=datetime.timezone.utc)
+    revision.user_name = "Cassie"
+    revision.current = current
+    revision.notes = notes
+    return revision
+
+
+class ListRevisionsTests(unittest.TestCase):
+    @staticmethod
+    def _args(**overrides):
+        args = argparse.Namespace(
+            logging_level="DEBUG",
+            content="revisions",
+            workbook=None,
+            datasource=None,
+            project_name="",
+            parent_project_path=None,
+            revision=None,
+            machine=False,
+        )
+        for key, value in overrides.items():
+            setattr(args, key, value)
+        return args
+
+    @patch.object(ListCommand, "get_project_by_name_and_parent_path")
+    @patch.object(ListCommand, "get_workbook_item")
+    def test_list_workbook_revisions(self, mock_get_workbook, mock_get_project):
+        server = MagicMock()
+        workbook = MagicMock()
+        workbook.revisions = [_revision("1", notes="Initial publish"), _revision("2", current=True)]
+        mock_get_workbook.return_value = workbook
+        logger = MagicMock()
+
+        ListCommand.list_revisions(self._args(workbook="Sales", project_name="Finance"), logger, server)
+
+        mock_get_project.assert_called_once_with(logger, server, "Finance", None)
+        mock_get_workbook.assert_called_once_with(logger, server, "Sales", mock_get_project.return_value)
+        server.workbooks.populate_revisions.assert_called_once_with(workbook)
+        server.workbooks.get_revision_metadata.assert_not_called()
+        lines = [c.args[0] for c in logger.info.call_args_list]
+        assert any("Initial publish" in line for line in lines)
+        assert "2 total revisions" in lines[-1]
+
+    @patch.object(ListCommand, "get_project_by_name_and_parent_path")
+    @patch.object(ListCommand, "get_workbook_item")
+    def test_get_one_workbook_revision(self, mock_get_workbook, mock_get_project):
+        server = MagicMock()
+        server.workbooks.get_revision_metadata.return_value = _revision("3", current=True, notes="Fixed profit")
+        logger = MagicMock()
+
+        ListCommand.list_revisions(self._args(workbook="Sales", revision=3), logger, server)
+
+        server.workbooks.get_revision_metadata.assert_called_once_with(mock_get_workbook.return_value, "3")
+        server.workbooks.populate_revisions.assert_not_called()
+        lines = [c.args[0] for c in logger.info.call_args_list]
+        assert any("Fixed profit" in line for line in lines)
+        assert "1 total revisions" in lines[-1]
+
+    @patch.object(ListCommand, "get_project_by_name_and_parent_path")
+    @patch.object(ListCommand, "get_data_source_item")
+    def test_list_datasource_revisions(self, mock_get_datasource, mock_get_project):
+        server = MagicMock()
+        datasource = MagicMock()
+        datasource.revisions = [_revision("1", current=True, notes="Initial publish")]
+        mock_get_datasource.return_value = datasource
+        logger = MagicMock()
+
+        ListCommand.list_revisions(self._args(datasource="Orders"), logger, server)
+
+        mock_get_datasource.assert_called_once_with(logger, server, "Orders", mock_get_project.return_value)
+        server.datasources.populate_revisions.assert_called_once_with(datasource)
+        server.workbooks.populate_revisions.assert_not_called()
+
+    @patch.object(ListCommand, "get_project_by_name_and_parent_path")
+    @patch.object(ListCommand, "get_workbook_item")
+    def test_list_revisions_none(self, mock_get_workbook, mock_get_project):
+        server = MagicMock()
+        mock_get_workbook.return_value.revisions = []
+        logger = MagicMock()
+
+        ListCommand.list_revisions(self._args(workbook="Sales"), logger, server)
+
+        assert logger.info.call_count == 1
+
+    def test_list_revisions_requires_target(self):
+        with self.assertRaises(SystemExit):
+            ListCommand.check_revision_options(self._args(), MagicMock())
+
+    def test_revision_number_with_datasource_not_supported(self):
+        with self.assertRaises(SystemExit):
+            ListCommand.check_revision_options(self._args(datasource="Orders", revision=3), MagicMock())
+
+    def test_revision_options_valid(self):
+        ListCommand.check_revision_options(self._args(workbook="Sales", revision=3), MagicMock())
+        ListCommand.check_revision_options(self._args(datasource="Orders"), MagicMock())
+
+    @patch.object(ListCommand, "list_revisions")
+    @patch("tabcmd.commands.site.list_command.Session")
+    def test_bad_revision_options_exit_before_listing(self, mock_session, mock_list_revisions):
+        with self.assertRaises(SystemExit):
+            ListCommand.run_command(self._args())
+        mock_list_revisions.assert_not_called()
+
+    @patch.object(ListCommand, "get_project_by_name_and_parent_path")
+    @patch.object(ListCommand, "get_workbook_item")
+    def test_server_error_exits(self, mock_get_workbook, mock_get_project):
+        server = MagicMock()
+        server.workbooks.get_revision_metadata.side_effect = Exception("Requires 3.30")
+        with self.assertRaises(SystemExit):
+            ListCommand.list_revisions(self._args(workbook="Sales", revision=3), MagicMock(), server)
+
+    @patch.object(ListCommand, "get_project_by_name_and_parent_path")
+    @patch.object(ListCommand, "get_workbook_item")
+    def test_old_server_error_has_no_traceback(self, mock_get_workbook, mock_get_project):
+        server = MagicMock()
+        message = "Workbooks is not available in API version 3.29. Requires 3.30"
+        server.workbooks.get_revision_metadata.side_effect = EndpointUnavailableError(message)
+        logger = MagicMock()
+        with self.assertRaises(SystemExit):
+            ListCommand.list_revisions(self._args(workbook="Sales", revision=3), logger, server)
+        logger.error.assert_called_once_with(message)
+        logger.exception.assert_not_called()
+
+    def test_format_revision_machine(self):
+        line = ListCommand.format_revision(self._args(machine=True), _revision("3", current=True, notes="Fixed profit"))
+        assert line == "3, 2026-11-02T09:15:00Z, Cassie, True, Fixed profit"
+
+    def test_format_revision_machine_no_notes(self):
+        line = ListCommand.format_revision(self._args(machine=True), _revision("2"))
+        assert line == "2, 2026-11-02T09:15:00Z, Cassie, False, "
+
+    @patch("tabcmd.commands.site.list_command._")
+    def test_format_revision_labels(self, mock_translate):
+        mock_translate.side_effect = lambda key: key.rsplit(".", 1)[-1].upper() + ": {}"
+        line = ListCommand.format_revision(self._args(), _revision("3", current=True, notes="Fixed profit"))
+        assert line == (
+            "REVISION: 3, PUBLISHED: 2026-11-02T09:15:00Z, PUBLISHER: Cassie, CURRENT: True, NOTES: Fixed profit"
+        )
