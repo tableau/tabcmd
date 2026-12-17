@@ -105,3 +105,9 @@ class PublishParserTest(ParserTest):
     def test_publish_parser_use_bridge_option(self):
         mock_args = [commandname, "filename.twbx", "--use-tableau-bridge"]
         args = self.parser_under_test.parse_args(mock_args)
+
+    def test_publish_parser_revision_notes(self):
+        args = self.parser_under_test.parse_args([commandname, "filename.twbx", "--revision-notes", "Q4 targets"])
+        assert args.revision_notes == "Q4 targets", args
+        args = self.parser_under_test.parse_args([commandname, "filename.twbx"])
+        assert args.revision_notes is None, args

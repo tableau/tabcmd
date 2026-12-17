@@ -1,6 +1,7 @@
 import logging
 import unittest
 import tableauserverclient as TSC
+from tableauserverclient.server.exceptions import EndpointUnavailableError
 from ..assets import mock_data
 from unittest.mock import *
 from unittest import mock
@@ -36,8 +37,61 @@ class PublishCommandTests(unittest.TestCase):
         mock_args.thumbnail_username = None
         mock_args.thumbnail_group = None
         mock_args.skip_connection_check = False
+        mock_args.revision_notes = None
         PublishCommand.run_command(mock_args)
         mock_session.internal_server.workbooks.publish.assert_called()
+
+    def test_publish_workbook_sends_revision_notes(self, mock_path, mock_glob, mock_session):
+        server = mock.MagicMock()
+        mock_args.name = "wb"
+        mock_args.tabbed = False
+        mock_args.thumbnail_group = None
+        mock_args.skip_connection_check = False
+        mock_args.revision_notes = "Q4 targets"
+        PublishCommand.publish_workbook_file(
+            mock_args, mock_logger, server, "project-id", "wb.twbx", TSC.Server.PublishMode.CreateNew, None
+        )
+        published_item = server.workbooks.publish.call_args.args[0]
+        self.assertEqual(published_item.revision_notes, "Q4 targets")
+
+    def test_publish_datasource_sends_revision_notes(self, mock_path, mock_glob, mock_session):
+        server = mock.MagicMock()
+        mock_args.name = "ds"
+        mock_args.use_tableau_bridge = False
+        mock_args.revision_notes = "Q4 targets"
+        PublishCommand.publish_datasource_file(
+            mock_args, mock_logger, server, "project-id", "ds.tdsx", TSC.Server.PublishMode.CreateNew, None
+        )
+        published_item = server.datasources.publish.call_args.args[0]
+        self.assertEqual(published_item.revision_notes, "Q4 targets")
+
+    def test_publish_revision_notes_on_old_server_exits_without_traceback(self, mock_path, mock_glob, mock_session):
+        set_up_mock_server(mock_session)
+        set_up_mock_path(mock_path)
+        mock_args.project_name = "project-name"
+        mock_args.parent_project_path = "projects"
+        mock_args.db_username = None
+        mock_args.oauth_username = None
+        mock_args.overwrite = False
+        mock_args.append = False
+        mock_args.replace = False
+        msg = "revision_notes is not available in API version 3.29. Requires 3.30"
+        for extension, method in [
+            ("twbx", "publish_workbook_file"),
+            ("hyper", "publish_datasource_file"),
+        ]:
+            with self.subTest(method):
+                mock_args.filename = "existing_file." + extension
+                mock_path.splitext = lambda x, ext=extension: ["file", ext]
+                logger = mock.MagicMock()
+                with (
+                    patch.object(publish_command, "log", return_value=logger),
+                    patch.object(PublishCommand, method, side_effect=EndpointUnavailableError(msg)),
+                ):
+                    with self.assertRaises(SystemExit):
+                        PublishCommand.run_command(mock_args)
+                logger.error.assert_called_once_with(msg)
+                logger.exception.assert_not_called()
 
     def test_publish_with_creds(self, mock_path, mock_glob, mock_session):
         set_up_mock_server(mock_session)
@@ -63,6 +117,7 @@ class PublishCommandTests(unittest.TestCase):
         mock_args.thumbnail_username = None
         mock_args.thumbnail_group = None
         mock_args.skip_connection_check = False
+        mock_args.revision_notes = None
 
         PublishCommand.run_command(mock_args)
         mock_session.internal_server.workbooks.publish.assert_called()
@@ -96,6 +151,7 @@ class PublishCommandTests(unittest.TestCase):
         mock_args.thumbnail_username = None
         mock_args.thumbnail_group = None
         mock_args.skip_connection_check = False
+        mock_args.revision_notes = None
 
         with self.assertRaises(SystemExit):
             PublishCommand.run_command(mock_args)
@@ -126,6 +182,7 @@ class PublishCommandTests(unittest.TestCase):
         mock_args.thumbnail_username = None
         mock_args.thumbnail_group = None
         mock_args.skip_connection_check = False
+        mock_args.revision_notes = None
 
         with self.assertRaises(SystemExit):
             PublishCommand.run_command(mock_args)
@@ -174,6 +231,7 @@ class PublishCommandTests(unittest.TestCase):
         mock_args.thumbnail_username = None
         mock_args.thumbnail_group = None
         mock_args.skip_connection_check = False
+        mock_args.revision_notes = None
 
         PublishCommand.run_command(mock_args)
         mock_session.internal_server.workbooks.publish.assert_called()
@@ -216,6 +274,7 @@ class PublishCommandTests(unittest.TestCase):
         mock_args.thumbnail_username = None
         mock_args.thumbnail_group = None
         mock_args.skip_connection_check = False
+        mock_args.revision_notes = None
 
         PublishCommand.run_command(mock_args)
         mock_session.internal_server.datasources.publish.assert_called()
