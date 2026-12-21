@@ -1,6 +1,7 @@
 from tabcmd.commands.auth.login_command import *
 from tabcmd.commands.auth.logout_command import *
 from tabcmd.commands.datasources_and_workbooks.delete_command import *
+from tabcmd.commands.datasources_and_workbooks.edit_revision_command import *
 from tabcmd.commands.datasources_and_workbooks.export_command import *
 from tabcmd.commands.datasources_and_workbooks.get_url_command import *
 from tabcmd.commands.datasources_and_workbooks.publish_command import *
@@ -45,6 +46,7 @@ class CommandsMap:
         DeleteProjectCommand,
         DeleteSiteCommand,
         DeleteSiteUsersCommand,
+        EditRevisionCommand,
         EditSiteCommand,
         EncryptExtracts,
         ExportCommand,
