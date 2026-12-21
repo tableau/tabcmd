@@ -113,8 +113,6 @@ class ListCommand(Server):
     def check_revision_options(args, logger):
         if not args.workbook and not args.datasource:
             Errors.exit_with_error(logger, _("tabcmd.error.datasource_or_workbook_required"))
-        if args.datasource and args.revision is not None:
-            Errors.exit_with_error(logger, _("tabcmd.listing.errors.revisions.revision_datasource"))
 
     @staticmethod
     def list_revisions(args, logger, server):
@@ -124,15 +122,15 @@ class ListCommand(Server):
             )
             if args.workbook:
                 item = ListCommand.get_workbook_item(logger, server, args.workbook, container)
-                if args.revision is None:
-                    server.workbooks.populate_revisions(item)
-                    revisions = item.revisions
-                else:
-                    revisions = [server.workbooks.get_revision_metadata(item, str(args.revision))]
+                endpoint = server.workbooks
             else:
                 item = ListCommand.get_data_source_item(logger, server, args.datasource, container)
-                server.datasources.populate_revisions(item)
+                endpoint = server.datasources
+            if args.revision is None:
+                endpoint.populate_revisions(item)
                 revisions = item.revisions
+            else:
+                revisions = [endpoint.get_revision_metadata(item, str(args.revision))]
 
             if not revisions:
                 logger.info(_("tabcmd.listing.none"))

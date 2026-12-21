@@ -320,6 +320,21 @@ class ListRevisionsTests(unittest.TestCase):
         server.workbooks.populate_revisions.assert_not_called()
 
     @patch.object(ListCommand, "get_project_by_name_and_parent_path")
+    @patch.object(ListCommand, "get_data_source_item")
+    def test_get_one_datasource_revision(self, mock_get_datasource, mock_get_project):
+        server = MagicMock()
+        server.datasources.get_revision_metadata.return_value = _revision("3", current=True, notes="Fixed profit")
+        logger = MagicMock()
+
+        ListCommand.list_revisions(self._args(datasource="Orders", revision=3), logger, server)
+
+        server.datasources.get_revision_metadata.assert_called_once_with(mock_get_datasource.return_value, "3")
+        server.datasources.populate_revisions.assert_not_called()
+        lines = [c.args[0] for c in logger.info.call_args_list]
+        assert any("Fixed profit" in line for line in lines)
+        assert "1 total revisions" in lines[-1]
+
+    @patch.object(ListCommand, "get_project_by_name_and_parent_path")
     @patch.object(ListCommand, "get_workbook_item")
     def test_list_revisions_none(self, mock_get_workbook, mock_get_project):
         server = MagicMock()
@@ -334,13 +349,9 @@ class ListRevisionsTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             ListCommand.check_revision_options(self._args(), MagicMock())
 
-    def test_revision_number_with_datasource_not_supported(self):
-        with self.assertRaises(SystemExit):
-            ListCommand.check_revision_options(self._args(datasource="Orders", revision=3), MagicMock())
-
     def test_revision_options_valid(self):
         ListCommand.check_revision_options(self._args(workbook="Sales", revision=3), MagicMock())
-        ListCommand.check_revision_options(self._args(datasource="Orders"), MagicMock())
+        ListCommand.check_revision_options(self._args(datasource="Orders", revision=3), MagicMock())
 
     @patch.object(ListCommand, "list_revisions")
     @patch("tabcmd.commands.site.list_command.Session")
