@@ -45,7 +45,7 @@ class EditRevisionCommand(DatasourcesAndWorkbooks):
         try:
             revision = args.revision
             if revision is None:
-                # Only the first page of revisions is fetched; if the current one is not on it, users pass --revision.
+                # The server always lists the current revision first on page 1, so fetching that page is enough.
                 endpoint.populate_revisions(item)
                 current = [r.revision_number for r in item.revisions if r.current]
                 if not current:
