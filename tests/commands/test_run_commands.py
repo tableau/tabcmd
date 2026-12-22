@@ -202,6 +202,55 @@ class RunCommandsTest(unittest.TestCase):
         create_extracts_command.CreateExtracts.run_command(mock_args)
         mock_session.assert_called()
 
+    def test_create_extract_continue_if_exists_datasource(self, mock_session, mock_server):
+        RunCommandsTest._set_up_session(mock_session, mock_server)
+        conflict = MagicMock()
+        conflict.get = getter.get
+        conflict.create_extract = MagicMock(side_effect=TSC.ServerResponseError("409006", "Conflict", "exists"))
+        mock_server.datasources = conflict
+        mock_server.projects = getter
+        mock_args.continue_if_exists = True
+        mock_args.encrypt = False
+        mock_args.include_all = False
+        mock_args.embedded_datasources = None
+        mock_args.workbook = None
+        mock_args.datasource = "datasource-name"
+        # an existing extract is not an error with --continue-if-exists: no AttributeError, no exit
+        create_extracts_command.CreateExtracts.run_command(mock_args)
+        conflict.create_extract.assert_called_once()
+
+    def test_create_extract_continue_if_exists_workbook(self, mock_session, mock_server):
+        RunCommandsTest._set_up_session(mock_session, mock_server)
+        conflict = MagicMock()
+        conflict.get = getter.get
+        conflict.create_extract = MagicMock(side_effect=TSC.ServerResponseError("409006", "Conflict", "exists"))
+        mock_server.workbooks = conflict
+        mock_server.projects = getter
+        mock_args.continue_if_exists = True
+        mock_args.encrypt = False
+        mock_args.include_all = True
+        mock_args.embedded_datasources = None
+        mock_args.datasource = None
+        mock_args.workbook = "workbook-name"
+        create_extracts_command.CreateExtracts.run_command(mock_args)
+        conflict.create_extract.assert_called_once()
+
+    def test_create_extract_conflict_without_continue_if_exists_exits(self, mock_session, mock_server):
+        RunCommandsTest._set_up_session(mock_session, mock_server)
+        conflict = MagicMock()
+        conflict.get = getter.get
+        conflict.create_extract = MagicMock(side_effect=TSC.ServerResponseError("409006", "Conflict", "exists"))
+        mock_server.datasources = conflict
+        mock_server.projects = getter
+        mock_args.continue_if_exists = False
+        mock_args.encrypt = False
+        mock_args.include_all = False
+        mock_args.embedded_datasources = None
+        mock_args.workbook = None
+        mock_args.datasource = "datasource-name"
+        with self.assertRaises(SystemExit):
+            create_extracts_command.CreateExtracts.run_command(mock_args)
+
     def test_decrypt(self, mock_session, mock_server):
         RunCommandsTest._set_up_session(mock_session, mock_server)
         mock_args.site_name = "mock site"

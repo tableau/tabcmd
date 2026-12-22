@@ -61,7 +61,8 @@ class CreateExtracts(Server):
         except Exception as e:
 
             if args.continue_if_exists and Errors.is_resource_conflict(e):
-                logger.info(_("errors.xmlapi.already_exists").format(_("tabcmd.content_type.extract"), args.name))
+                target_name = args.datasource if args.datasource else args.workbook
+                logger.info(_("errors.xmlapi.already_exists").format(_("tabcmd.content_type.extract"), target_name))
                 return
             Errors.exit_with_error(logger, exception=e)
 
