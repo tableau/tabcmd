@@ -1,4 +1,5 @@
 import tableauserverclient as TSC
+from tableauserverclient.server.exceptions import EndpointUnavailableError
 import glob
 import os
 
@@ -114,6 +115,8 @@ class PublishCommand(DatasourcesAndWorkbooks):
                         publish_mode=publish_mode,
                         connection=workbook_connections,
                     )
+                except EndpointUnavailableError as e:
+                    Errors.exit_with_error(logger, str(e))
                 except Exception as e:
                     Errors.exit_with_error(logger, exception=e)
                 logger.info(_("publish.success") + "\n{}".format(published_item.webpage_url))
@@ -129,6 +132,8 @@ class PublishCommand(DatasourcesAndWorkbooks):
                         publish_mode=publish_mode,
                         credentials=datasource_credentials,
                     )
+                except EndpointUnavailableError as exc:
+                    Errors.exit_with_error(logger, str(exc))
                 except Exception as exc:
                     Errors.exit_with_error(logger, exception=exc)
                 logger.info(_("publish.success") + "\n{}".format(published_item.webpage_url))
@@ -194,7 +199,9 @@ class PublishCommand(DatasourcesAndWorkbooks):
         if args.thumbnail_username and args.thumbnail_group:
             raise AttributeError("Cannot specify both a user and group for thumbnails.")
 
-        new_workbook = TSC.WorkbookItem(project_id, name=args.name, show_tabs=args.tabbed)
+        new_workbook = TSC.WorkbookItem(
+            project_id, name=args.name, show_tabs=args.tabbed, revision_notes=args.revision_notes
+        )
         if getattr(args, "description", None) is not None:
             new_workbook.description = args.description
         new_workbook = server.workbooks.publish(
@@ -215,6 +222,7 @@ class PublishCommand(DatasourcesAndWorkbooks):
         new_datasource.use_remote_query_agent = args.use_tableau_bridge
         if getattr(args, "description", None) is not None:
             new_datasource.description = args.description
+        new_datasource.revision_notes = args.revision_notes
         new_datasource = server.datasources.publish(
             new_datasource, str_filename, publish_mode, connection_credentials=credentials
         )
