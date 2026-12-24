@@ -790,7 +790,9 @@ tabcmd listsites --username adam --password mypassword
 
 ## list *content-type*
 
-Returns a list of items of the specified content type on the current site. Possible content types: datasources, flows, projects, workbooks
+Returns a list of items of the specified content type on the current site. Possible content types: datasources, flows, projects, revisions, workbooks
+
+Use `revisions` with `--workbook` or `--datasource` to list the revisions of one workbook or data source, including the revision notes. The `--name`, `--owner`, `--details` and `--address` options are not supported with `revisions`.
 
 ### Example
 
@@ -831,9 +833,42 @@ Succeeded
 <ViewItem eb99055b-a59e-4665-a047-e477afbc6d3a 'Customers' contentUrl='Superstore/sheets/Customers' project=None>
 ```
 
+```shell
+tabcmd list revisions --workbook Superstore --project default
+===== Listing revisions content for user user@example.com...
+REVISION, PUBLISHED, PUBLISHER, CURRENT, NOTES
+REVISION: 2, 	PUBLISHED: 2026-12-09T01:59:29Z, 	PUBLISHER: user@example.com, 	CURRENT: True, 	NOTES: Fixed the profit calculation
+REVISION: 1, 	PUBLISHED: 2026-12-09T01:59:26Z, 	PUBLISHER: user@example.com, 	CURRENT: False, 	NOTES: Initial version
+===== 2 total revisions
+```
+
 ### Options
 
 \-d, \-\-details         Show more detailed info about each object. For workbooks, this will also list each view in the workbook.
+
+\-\-machine
+
+: Format output as CSV. For `revisions`, notes that contain commas, quotes or line breaks are quoted.
+
+\-\-workbook
+
+: For `revisions`: the name of the workbook. Use either `--workbook` or `--datasource`.
+
+\-\-datasource
+
+: For `revisions`: the name of the data source. Use either `--workbook` or `--datasource`.
+
+\-\-project
+
+: For `revisions`: the project that contains the workbook or data source.
+
+\-\-parent-project-path
+
+: For `revisions`: the path of the parent project, for a workbook or data source in a nested project.
+
+\-\-revision *N*
+
+: For `revisions` with `--workbook`: show only revision *N*. Requires REST API 3.30 or later.
 
 
 ## publish *filename.twb(x)*, *filename.tds(x)*, or *filename.hyper*
