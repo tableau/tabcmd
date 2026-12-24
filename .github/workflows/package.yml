@@ -128,11 +128,11 @@ jobs:
           exit 1
         fi
         echo "$out"
-        if echo "$out" | grep -Eq "ImportError|ModuleNotFoundError|Unhandled exception"; then
+        if grep -Eq "ImportError|ModuleNotFoundError|Unhandled exception" <<< "$out"; then
           echo "packaged binary failed with an import error"
           exit 1
         fi
-        echo "$out" | grep -q "Max retries exceeded" || { echo "expected a connection error from requests"; exit 1; }
+        grep -q "Max retries exceeded" <<< "$out" || { echo "expected a connection error from requests"; exit 1; }
 
     - name: Tar app bundle for Mac
       if: matrix.TARGET == 'macos'
