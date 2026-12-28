@@ -20,7 +20,7 @@ e.g
 * `tabcmd help`
 
 ###or
-## Install on the command line (requires Python 3.7+)
+## Install on the command line (requires Python 3.10+)
 
 ```shell
 pip install tabcmd
@@ -32,6 +32,10 @@ Or install the current work-in-progress version from Git\
 ```shell
 pip install git+https://github.com/tableau/tabcmd.git@development
 ```
+
+## TLS requirements
+
+Tableau Cloud requires TLS 1.3 and will soon require post-quantum (ML-KEM) key exchange, which needs Python built against OpenSSL 3.5 or later. See [TLS 1.3 and post-quantum (ML-KEM) requirements](docs/index.md#tls-13-and-post-quantum-ml-kem-requirements) for how to check your environment.
 
 ## Documentation
 
@@ -46,7 +50,7 @@ This section describes how to install and configure tabcmd.
 To work with tabcmd, you need the following:
 
 * MacOS / Windows
-* Python 3.7+ installed
+* Python 3.10+ installed
 
 ### Installation
 
