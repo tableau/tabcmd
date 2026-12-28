@@ -1,14 +1,11 @@
 import sys
 
-from tabcmd.execution.tabcmd_controller import TabcmdController
-
 
 def main():
+    if sys.version_info < (3, 11):
+        raise ImportError(f"Tabcmd requires Python 3.11 or later. You are running Python {sys.version.split()[0]}.")
 
-    if sys.version_info < (3, 7):
-        raise ImportError(
-            "Tabcmd requires Python 3.7 but you are on " + sys.version_info + " - please update your python version."
-        )
+    from tabcmd.execution.tabcmd_controller import TabcmdController
 
     try:
         parser = TabcmdController.initialize()
