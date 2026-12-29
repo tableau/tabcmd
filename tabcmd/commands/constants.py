@@ -35,6 +35,7 @@ class Errors:
         """
         seen: set = set()
         pending = [error]
+        found_ssl = False
         while pending:
             current = pending.pop()
             if not isinstance(current, BaseException) or id(current) in seen:
@@ -43,10 +44,10 @@ class Errors:
             if isinstance(current, (ssl.SSLError, requests.exceptions.SSLError, urllib3.exceptions.SSLError)):
                 if isinstance(current, ssl.SSLCertVerificationError) or "CERTIFICATE_VERIFY_FAILED" in str(current):
                     return False
-                return True
+                found_ssl = True
             pending.extend([current.__cause__, current.__context__, getattr(current, "reason", None)])
             pending.extend(current.args)
-        return False
+        return found_ssl
 
     @staticmethod
     def is_resource_conflict(error):
