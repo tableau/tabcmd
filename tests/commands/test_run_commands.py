@@ -492,6 +492,23 @@ class RunCommandsTest(unittest.TestCase):
         delete_site_users_command.DeleteSiteUsersCommand.run_command(mock_args)
         mock_session.assert_called()
 
+    def test_delete_site_users_summary_counts_failed_attempts(self, mock_session, mock_server):
+        RunCommandsTest._set_up_session(mock_session, mock_server)
+        mock_args.filename = RunCommandsTest._set_up_file(["first", "second", "", "first", "second", ""])
+        mock_args.require_all_valid = True
+        error = TSC.ServerResponseError("404002", "Not found", "Missing user")
+        with (
+            patch.object(delete_site_users_command, "log") as log,
+            patch.object(delete_site_users_command.UserCommand, "find_user", side_effect=[fake_item, error]),
+            patch.object(delete_site_users_command, "_", side_effect=lambda key: key + " {0}"),
+        ):
+            delete_site_users_command.DeleteSiteUsersCommand.run_command(mock_args)
+
+        logger = log.return_value
+        logger.error.assert_called_once_with(error)
+        summary = [c.args[0] for c in logger.info.call_args_list if c.args[0].startswith("importcsvsummary.")]
+        self.assertEqual(summary, ["importcsvsummary.line.processed 2", "importcsvsummary.errors.count 1"])
+
     def test_create_user(self, mock_session, mock_server):
         RunCommandsTest._set_up_session(mock_session, mock_server)
         mock_server.users = getter

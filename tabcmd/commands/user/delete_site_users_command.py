@@ -33,26 +33,19 @@ class DeleteSiteUsersCommand(Server):
         logger.info(_("deleteusers.status").format(args.filename.name))
 
         UserCommand.validate_file_for_import(args.filename, logger, strict=args.require_all_valid)
-        number_of_users_deleted = 0
         number_of_errors = 0
         user_obj_list = UserCommand.get_users_from_file(args.filename, logger)
 
         logger.debug("Users: {}".format(len(user_obj_list)))
 
-        error_list = []
         for user_obj in user_obj_list:
-            logger.info(_("importcsvsummary.line.processed").format(number_of_users_deleted))
             try:
                 user_id = UserCommand.find_user(logger, server, user_obj.name).id
                 server.users.remove(user_id)
                 logger.debug(_("").format(user_obj.name, user_id))
-                number_of_users_deleted += 1
             except Exception as e:
                 Errors.check_common_error_codes_and_explain(logger, e)
                 number_of_errors += 1
-                error_list.append(e)
 
-        logger.info(_("importcsvsummary.line.processed").format(number_of_users_deleted))
+        logger.info(_("importcsvsummary.line.processed").format(len(user_obj_list)))
         logger.info(_("importcsvsummary.errors.count").format(number_of_errors))
-        if number_of_errors > 0:
-            logger.info(_("importcsvsummary.error.details").format(error_list))
