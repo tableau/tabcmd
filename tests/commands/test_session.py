@@ -1064,7 +1064,10 @@ class ConnectionOptionsTest(unittest.TestCase):
         mock_session.user_id = "u"
         mock_session.proxy = "proxy:port"
         connection = mock_session._open_connection_with_opts()
-        assert connection._http_options["proxies"] == {"http": mock_session.proxy}
+        assert connection._http_options["proxies"] == {
+            "http": mock_session.proxy,
+            "https": mock_session.proxy,
+        }
 
     def test_timeout(self):
         mock_session = Session()
