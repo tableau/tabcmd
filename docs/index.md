@@ -87,7 +87,6 @@ You can log in to the tabcmd CLI in one of four ways. Users on Tableau Cloud or 
 
   * Log in with `--password` and the password value listed in the command line. This is the simplest way to log in but it is the least secure and not recommended.
 
-<div class="alert alert-info">
 <strong>Tip</strong>: If your password or PAT has <a href="https://en.wikipedia.org/wiki/Delimiter">delimiters</a> or certain special characters, the command line might not correctly send your password or PAT to the server. These characters must be escaped. 
 
 Special characters can be:
@@ -107,7 +106,6 @@ The escape character to use depends on your operating system (OS). For example, 
     --username tom^^harry
 
 For more information about escaping characters for your OS, see <a href="https://ss64.com/nt/syntax-esc.html">How-to: Escape Characters, delimiters and Quotes (Windows)</a>, <a href="https://ss64.com/osx/syntax-quoting.html">How-to: Escape Characters, delimiters and Quotes (Mac)</a>, or <a href="https://ss64.com/bash/syntax-quoting.html">How-to: Escape Characters, delimiters and Quotes (Linux)</a>.
-</div>
 
 
 ## Examples
