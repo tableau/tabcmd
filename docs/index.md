@@ -40,6 +40,41 @@ pip install git+https://github.com/tableau/tabcmd.git@development
 ### Install the older tabcmd client
 If you would like to install an older version of tabcmd, you can continue to follow the instructions at https://help.tableau.com/current/server/en-us/tabcmd.htm#tabcmd-install
 
+## TLS 1.3 and post-quantum (ML-KEM) requirements {#tls_requirements}
+
+Tableau services are moving to post-quantum TLS: TLS 1.3 with the ML-KEM key exchange. Tableau Cloud already accepts only TLS 1.3 and later and will soon require ML-KEM. Tableau Server customers are strongly encouraged to adopt the same setup. tabcmd leaves TLS to the Python `requests` and `urllib3` libraries and Python's built-in `ssl` module. It does not choose a TLS version, cipher, or key exchange group, so there are no tabcmd options to change. A connection to a service that requires ML-KEM succeeds only when the Python used by tabcmd is built against **OpenSSL 3.5 or later**.
+
+How you meet this requirement depends on how you installed tabcmd:
+
+* **Standalone executable:** The executable bundles its own Python and OpenSSL. Download a release that includes OpenSSL 3.5 or later (version to be announced) from (https://github.com/tableau/tabcmd/releases).
+* **pip install:** tabcmd uses the Python you installed it with. Check your Python's OpenSSL version as described below. If it is older than 3.5, install a Python built against OpenSSL 3.5 or later, create a new virtual environment with it, and run `pip install tabcmd` again.
+
+Python builds linked to older versions of OpenSSL, or to LibreSSL, cannot negotiate ML-KEM. One common example is the Python that ships with macOS, which uses LibreSSL.
+
+### Troubleshooting connection failures
+
+When tabcmd connects to a service that requires TLS 1.3 with ML-KEM from an unsupported Python, sign in may fail with one of these symptoms:
+
+* An `SSLError` during login
+* Messages that mention a handshake failure, such as `SSLV3_ALERT_HANDSHAKE_FAILURE`
+* Messages that mention a protocol version alert, such as `TLSV1_ALERT_PROTOCOL_VERSION`
+
+If you see these errors even though your certificates are correct, check your Python's TLS support as described next.
+
+### Check your Python's TLS support
+
+Run the following to see which SSL library your Python uses and whether it supports TLS 1.3:
+
+```shell
+python -c "import ssl; print(ssl.OPENSSL_VERSION); print(ssl.HAS_TLSv1_3)"
+```
+
+The first line should show OpenSSL 3.5 or later (for example, `OpenSSL 3.5.1 1 Jul 2025`) and the second should be `True`. If it reports LibreSSL or an earlier OpenSSL version, or `False`, that Python cannot connect to services that require ML-KEM.
+
+### Proxies
+
+If you connect through a proxy (see the `-x`/`--proxy` option) that inspects TLS traffic, the proxy must also support TLS 1.3 and ML-KEM. Contact your network administrator if connections fail on a supported Python.
+
 ## Logging in
 
 You can log in to the tabcmd CLI in one of four ways. Users on Tableau Cloud or Tableau Server with multi-factor authentication (MFA) must use the personal access token (PAT) method.
@@ -52,7 +87,6 @@ You can log in to the tabcmd CLI in one of four ways. Users on Tableau Cloud or 
 
   * Log in with `--password` and the password value listed in the command line. This is the simplest way to log in but it is the least secure and not recommended.
 
-<div class="alert alert-info">
 <strong>Tip</strong>: If your password or PAT has <a href="https://en.wikipedia.org/wiki/Delimiter">delimiters</a> or certain special characters, the command line might not correctly send your password or PAT to the server. These characters must be escaped. 
 
 Special characters can be:
@@ -72,7 +106,6 @@ The escape character to use depends on your operating system (OS). For example, 
     --username tom^^harry
 
 For more information about escaping characters for your OS, see <a href="https://ss64.com/nt/syntax-esc.html">How-to: Escape Characters, delimiters and Quotes (Windows)</a>, <a href="https://ss64.com/osx/syntax-quoting.html">How-to: Escape Characters, delimiters and Quotes (Mac)</a>, or <a href="https://ss64.com/bash/syntax-quoting.html">How-to: Escape Characters, delimiters and Quotes (Linux)</a>.
-</div>
 
 
 ## Examples

@@ -97,7 +97,7 @@ For more information about loggin in, see [Logging in](index.html#logging-in).
 
 -x, \-\-proxy
 
-: Use to specify the HTTP proxy server and port (Host:Port) for the tabcmd request.
+: Use to specify the HTTP proxy server and port (Host:Port) for the tabcmd request. If the proxy inspects TLS traffic, it must also support TLS 1.3 and ML-KEM. See [TLS 1.3 and post-quantum (ML-KEM) requirements](index#tls_requirements).
 
 \-\-no-prompt
 
