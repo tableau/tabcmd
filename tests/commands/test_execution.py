@@ -22,6 +22,18 @@ class ExecutionTests(unittest.TestCase):
             parser.parse_args(["--version"])
         assert ssl.OPENSSL_VERSION in out.getvalue()
 
+    @mock.patch.dict("os.environ", {"COLUMNS": "40"})
+    def test_version_output_is_not_wrapped(self):
+        import io
+        import ssl
+        from contextlib import redirect_stdout
+
+        parser = TabcmdController.initialize()
+        out = io.StringIO()
+        with redirect_stdout(out), self.assertRaises(SystemExit):
+            parser.parse_args(["--version"])
+        assert "OpenSSL: " + ssl.OPENSSL_VERSION in out.getvalue()
+
     def test_initialize(self):
         TabcmdController.initialize()
 

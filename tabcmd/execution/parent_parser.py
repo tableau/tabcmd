@@ -1,5 +1,6 @@
 import argparse
 import ssl
+import sys
 
 from .localize import _
 from .logger_config import log
@@ -32,6 +33,15 @@ many arguments are added to a mutually-exclusive-group of one argument. They are
 'formatting_group1' to make it clear this is a formatting choice, not functional.
 The arguments for each command must be added to a group for that command.
 """
+
+
+class _UnwrappedVersionAction(argparse._VersionAction):
+    """argparse's built-in version action re-wraps the text to the terminal width,
+    which collapses line breaks and can split the OpenSSL version string. Print it as-is."""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        parser._print_message(self.version, sys.stdout)
+        parser.exit()
 
 
 def parent_parser_with_global_options():
@@ -145,7 +155,7 @@ def parent_parser_with_global_options():
     parser.add_argument(
         "-v",
         "--version",
-        action="version",
+        action=_UnwrappedVersionAction,
         version=f"{_('tabcmd.name')} v{version}\nOpenSSL: {ssl.OPENSSL_VERSION}\n \n",
         help=_("version.description"),
     )
