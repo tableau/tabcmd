@@ -200,7 +200,7 @@ class PublishCommand(DatasourcesAndWorkbooks):
             raise AttributeError("Cannot specify both a user and group for thumbnails.")
 
         new_workbook = TSC.WorkbookItem(
-            project_id, name=args.name, show_tabs=args.tabbed, revision_notes=args.revision_notes
+            project_id, name=args.name, show_tabs=args.tabbed, revision_notes=getattr(args, "revision_notes", None)
         )
         if getattr(args, "description", None) is not None:
             new_workbook.description = args.description
@@ -222,7 +222,7 @@ class PublishCommand(DatasourcesAndWorkbooks):
         new_datasource.use_remote_query_agent = args.use_tableau_bridge
         if getattr(args, "description", None) is not None:
             new_datasource.description = args.description
-        new_datasource.revision_notes = args.revision_notes
+        new_datasource.revision_notes = getattr(args, "revision_notes", None)
         new_datasource = server.datasources.publish(
             new_datasource, str_filename, publish_mode, connection_credentials=credentials
         )

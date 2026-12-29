@@ -37,7 +37,6 @@ class PublishCommandTests(unittest.TestCase):
         mock_args.thumbnail_username = None
         mock_args.thumbnail_group = None
         mock_args.skip_connection_check = False
-        mock_args.revision_notes = None
         PublishCommand.run_command(mock_args)
         mock_session.internal_server.workbooks.publish.assert_called()
 
@@ -117,7 +116,6 @@ class PublishCommandTests(unittest.TestCase):
         mock_args.thumbnail_username = None
         mock_args.thumbnail_group = None
         mock_args.skip_connection_check = False
-        mock_args.revision_notes = None
 
         PublishCommand.run_command(mock_args)
         mock_session.internal_server.workbooks.publish.assert_called()
@@ -151,7 +149,6 @@ class PublishCommandTests(unittest.TestCase):
         mock_args.thumbnail_username = None
         mock_args.thumbnail_group = None
         mock_args.skip_connection_check = False
-        mock_args.revision_notes = None
 
         with self.assertRaises(SystemExit):
             PublishCommand.run_command(mock_args)
@@ -182,7 +179,6 @@ class PublishCommandTests(unittest.TestCase):
         mock_args.thumbnail_username = None
         mock_args.thumbnail_group = None
         mock_args.skip_connection_check = False
-        mock_args.revision_notes = None
 
         with self.assertRaises(SystemExit):
             PublishCommand.run_command(mock_args)
@@ -231,7 +227,6 @@ class PublishCommandTests(unittest.TestCase):
         mock_args.thumbnail_username = None
         mock_args.thumbnail_group = None
         mock_args.skip_connection_check = False
-        mock_args.revision_notes = None
 
         PublishCommand.run_command(mock_args)
         mock_session.internal_server.workbooks.publish.assert_called()
@@ -274,7 +269,6 @@ class PublishCommandTests(unittest.TestCase):
         mock_args.thumbnail_username = None
         mock_args.thumbnail_group = None
         mock_args.skip_connection_check = False
-        mock_args.revision_notes = None
 
         PublishCommand.run_command(mock_args)
         mock_session.internal_server.datasources.publish.assert_called()
