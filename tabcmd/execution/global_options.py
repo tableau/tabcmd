@@ -439,6 +439,7 @@ def set_publish_args(parser):
     thumbnails.add_argument("--thumbnail-group", help=_("publish.options.thumbnail-groupname"))
 
     parser.add_argument("--use-tableau-bridge", action="store_true", help=_("tabcmd.refresh.options.bridge"))
+    parser.add_argument("--revision-notes", help=_("publish.options.revision-notes"))
 
 
 # these two are used to publish an extract to an existing data source

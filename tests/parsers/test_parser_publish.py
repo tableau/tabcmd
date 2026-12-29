@@ -120,3 +120,9 @@ class PublishParserTest(ParserTest):
         mock_args = [commandname, "filename.twbx"]
         args = self.parser_under_test.parse_args(mock_args)
         assert args.description is None, args
+
+    def test_publish_parser_revision_notes(self):
+        args = self.parser_under_test.parse_args([commandname, "filename.twbx", "--revision-notes", "Q4 targets"])
+        assert args.revision_notes == "Q4 targets", args
+        args = self.parser_under_test.parse_args([commandname, "filename.twbx"])
+        assert args.revision_notes is None, args
