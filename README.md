@@ -20,7 +20,7 @@ e.g
 * `tabcmd help`
 
 ###or
-## Install on the command line (requires Python 3.10+)
+## Install on the command line (requires Python 3.7+)
 
 ```shell
 pip install tabcmd
@@ -50,7 +50,7 @@ This section describes how to install and configure tabcmd.
 To work with tabcmd, you need the following:
 
 * MacOS / Windows
-* Python 3.10+ installed
+* Python 3.7+ installed
 
 ### Installation
 

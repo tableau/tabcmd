@@ -12,7 +12,7 @@
 
 ## Install tabcmd
 These instructions are only necessary if you want to download the code and run it directly. If you are interested in tabcmd but not the code, see [here](Readme.md).
-####To work with tabcmd, you need to have **Python 3.10+** installed.
+####To work with tabcmd, you need to have **Python 3.7+** installed.
 
 ### 
 
