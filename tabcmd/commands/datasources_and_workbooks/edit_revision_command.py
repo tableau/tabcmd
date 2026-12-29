@@ -1,3 +1,5 @@
+import argparse
+
 from tableauserverclient.server.exceptions import EndpointUnavailableError
 
 from tabcmd.commands.auth.session import Session
@@ -6,6 +8,13 @@ from tabcmd.execution.global_options import set_ds_xor_wb_args, set_parent_proje
 from tabcmd.execution.localize import _
 from tabcmd.execution.logger_config import log
 from .datasources_and_workbooks_command import DatasourcesAndWorkbooks
+
+
+def _revision_number(value):
+    # The server reports success for revision 0 or lower without changing anything.
+    if not value.isdigit() or int(value) < 1:
+        raise argparse.ArgumentTypeError("Expected a revision number of 1 or more, got {!r}".format(value))
+    return int(value)
 
 
 class EditRevisionCommand(DatasourcesAndWorkbooks):
@@ -22,7 +31,7 @@ class EditRevisionCommand(DatasourcesAndWorkbooks):
         set_ds_xor_wb_args(group)
         set_project_r_arg(group)
         set_parent_project_arg(group)
-        group.add_argument("--revision", type=int, help=_("editrevision.options.revision"))
+        group.add_argument("--revision", type=_revision_number, help=_("editrevision.options.revision"))
         # The server replaces the notes with whatever it gets, so a request without notes would clear them.
         group.add_argument("--notes", required=True, help=_("editrevision.options.notes"))
 
@@ -43,6 +52,7 @@ class EditRevisionCommand(DatasourcesAndWorkbooks):
             endpoint = server.datasources
 
         try:
+            server.assert_at_least_version("3.30", "editrevision")
             revision = args.revision
             if revision is None:
                 # The server always lists the current revision first on page 1, so fetching that page is enough.
