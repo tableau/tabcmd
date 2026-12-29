@@ -1,4 +1,5 @@
 import argparse
+import ssl
 
 from .localize import _
 from .logger_config import log
@@ -145,7 +146,7 @@ def parent_parser_with_global_options():
         "-v",
         "--version",
         action="version",
-        version=f"{_('tabcmd.name')} v{version}\n \n",
+        version=f"{_('tabcmd.name')} v{version}\nOpenSSL: {ssl.OPENSSL_VERSION}\n \n",
         help=_("version.description"),
     )
 

@@ -11,6 +11,17 @@ class ExecutionTests(unittest.TestCase):
         parser = TabcmdController.initialize()
         TabcmdController.run(parser, ["help"])
 
+    def test_version_output_includes_openssl_version(self):
+        import io
+        import ssl
+        from contextlib import redirect_stdout
+
+        parser = TabcmdController.initialize()
+        out = io.StringIO()
+        with redirect_stdout(out), self.assertRaises(SystemExit):
+            parser.parse_args(["--version"])
+        assert ssl.OPENSSL_VERSION in out.getvalue()
+
     def test_initialize(self):
         TabcmdController.initialize()
 

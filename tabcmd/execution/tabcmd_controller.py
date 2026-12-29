@@ -1,5 +1,6 @@
 import logging
 import os
+import ssl
 import sys
 
 from .localize import set_client_locale
@@ -34,6 +35,7 @@ class TabcmdController:
 
         logger = log(__name__, namespace.logging_level or "INFO")
         logger.info("Tabcmd {}".format(version), extra=PLAIN)
+        logger.debug("OpenSSL: {}".format(ssl.OPENSSL_VERSION))
         if hasattr(namespace, "password") or hasattr(namespace, "token_value"):
             # don't print whole namespace because it has secrets
             logger.debug(namespace.func)
