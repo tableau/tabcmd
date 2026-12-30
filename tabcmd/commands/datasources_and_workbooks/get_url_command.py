@@ -145,12 +145,9 @@ class GetUrl(DatasourcesAndWorkbooks):
         try:
             target_workbook = GetUrl.get_wb_by_content_url(logger, server, workbook_name)
             logger.debug(_("content_type.workbook") + ": {}".format(workbook_name))
-            file_name_with_path = GetUrl.filename_from_args(args.filename, workbook_name, file_extension)
-            # the download method will add an extension. How do I tell which one?
-            file_name_with_path = DatasourcesWorkbooksAndViewsUrlParser.get_name_without_possible_extension(
-                file_name_with_path
-            )
-            file_name_with_ext = "{}.{}".format(file_name_with_path, file_extension)
+            file_name_with_ext = GetUrl.filename_from_args(args.filename, workbook_name, file_extension)
+            # The download method appends the server-provided extension.
+            file_name_with_path = file_name_with_ext.removesuffix(f".{file_extension}")
             logger.debug("Saving as {}".format(file_name_with_ext))
             server.workbooks.download(target_workbook.id, filepath=file_name_with_path, include_extract=True)
             logger.info(_("export.success").format(target_workbook.name, file_name_with_ext))
@@ -164,12 +161,9 @@ class GetUrl(DatasourcesAndWorkbooks):
         try:
             target_datasource = GetUrl.get_ds_by_content_url(logger, server, datasource_name)
             logger.debug(_("content_type.datasource") + ": {}".format(datasource_name))
-            file_name_with_path = GetUrl.filename_from_args(args.filename, datasource_name, file_extension)
-            # the download method will add an extension
-            file_name_with_path = DatasourcesWorkbooksAndViewsUrlParser.get_name_without_possible_extension(
-                file_name_with_path
-            )
-            file_name_with_ext = "{}.{}".format(file_name_with_path, file_extension)
+            file_name_with_ext = GetUrl.filename_from_args(args.filename, datasource_name, file_extension)
+            # The download method appends the server-provided extension.
+            file_name_with_path = file_name_with_ext.removesuffix(f".{file_extension}")
             logger.debug("Saving as {}".format(file_name_with_ext))
             server.datasources.download(target_datasource.id, filepath=file_name_with_path, include_extract=True)
             logger.info(_("export.success").format(target_datasource.name, file_name_with_ext))

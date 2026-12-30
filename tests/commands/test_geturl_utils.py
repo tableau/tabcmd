@@ -87,6 +87,20 @@ class FileHandling(unittest.TestCase):
 
 # handling our specific url-ish identifiers: /workbook/wb-name, etc
 class GeturlTests(unittest.TestCase):
+    def test_download_preserves_dots_in_output_path(self):
+        for kind, extension, lookup in [
+            ("workbook", "twbx", "get_wb_by_content_url"),
+            ("datasource", "tdsx", "get_ds_by_content_url"),
+        ]:
+            with self.subTest(kind=kind), mock.patch.object(GetUrl, lookup):
+                server = mock.MagicMock()
+                url = f"{kind}s/example"
+                args = argparse.Namespace(filename=f"output.v1/report.q3.{extension}", url=url)
+                GetUrl.get_content_as_file(extension, kind, mock_logger, args, server, url)
+
+                download = getattr(server, f"{kind}s").download
+                self.assertEqual(download.call_args.kwargs["filepath"], "output.v1/report.q3")
+
     def test_get_workbook_name(self):
         assert DatasourcesWorkbooksAndViewsUrlParser.get_resource_name("workbooks/wbname", mock_logger) == "wbname"
 
