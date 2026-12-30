@@ -1,9 +1,11 @@
 import inspect
 import requests
+import ssl
 import sys
 from typing import NoReturn, Optional
 
 import tableauserverclient
+import urllib3
 
 from tabcmd.execution.localize import _
 
@@ -23,6 +25,29 @@ class Errors:
     def is_expired_session(error):
         if hasattr(error, "code"):
             return error.code == Constants.invalid_credentials
+
+    @staticmethod
+    def is_tls_handshake_error(error: Optional[BaseException]) -> bool:
+        """True if the error, or anything it wraps, is an SSL failure other than a certificate verification failure.
+
+        requests/urllib3 usually wrap the ssl.SSLError (e.g. in ConnectionError or MaxRetryError), so look through
+        the cause, context, urllib3 `reason` and exception arguments.
+        """
+        seen: set = set()
+        pending = [error]
+        found_ssl = False
+        while pending:
+            current = pending.pop()
+            if not isinstance(current, BaseException) or id(current) in seen:
+                continue
+            seen.add(id(current))
+            if isinstance(current, (ssl.SSLError, requests.exceptions.SSLError, urllib3.exceptions.SSLError)):
+                if isinstance(current, ssl.SSLCertVerificationError) or "CERTIFICATE_VERIFY_FAILED" in str(current):
+                    return False
+                found_ssl = True
+            pending.extend([current.__cause__, current.__context__, getattr(current, "reason", None)])
+            pending.extend(current.args)
+        return found_ssl
 
     @staticmethod
     def is_resource_conflict(error):
@@ -82,6 +107,11 @@ class Errors:
     def check_common_error_codes_and_explain(logger, exception: Exception):
         # most errors contain as much info in the message as we can get from the code
         # identify any that we can add useful detail for and include them here
+        if Errors.is_tls_handshake_error(exception):
+            print(exception)
+            print(_("session.errors.tls_handshake").format(ssl.OPENSSL_VERSION))
+            sys.exit(1)
+
         if type(exception) == requests.exceptions.ConnectionError:
             print(exception)
             sys.exit(1)
