@@ -1,14 +1,25 @@
 import sys
 
-from tabcmd.execution.tabcmd_controller import TabcmdController
-
 
 def main():
+    if sys.version_info < (3, 11):
+        raise ImportError(f"Tabcmd requires Python 3.11 or later. You are running Python {sys.version.split()[0]}.")
 
-    if sys.version_info < (3, 7):
-        raise ImportError(
-            "Tabcmd requires Python 3.7 but you are on " + sys.version_info + " - please update your python version."
-        )
+    try:
+        from tabcmd.execution.tabcmd_controller import TabcmdController
+    except Exception as e:
+        ctx = ", caused by: {}".format(e.__context__) if e.__context__ else ""
+        print("Exception thrown importing tabcmd: {}{}".format(e, ctx), file=sys.stderr)
+        if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+            print("Application is running in an executable bundle", file=sys.stderr)
+            print("sys.argv[0] is", sys.argv[0], file=sys.stderr)
+            print("sys.executable is", sys.executable, file=sys.stderr)
+        else:
+            print(
+                "[Possible cause: tabcmd is installed but broken, try `pip install --force-reinstall tabcmd`]",
+                file=sys.stderr,
+            )
+        sys.exit(1)
 
     try:
         parser = TabcmdController.initialize()

@@ -10,7 +10,7 @@ packages = ["tabcmd"]
 tabcmd = ["tabcmd.locales/**/*.mo"]
 [tool.black]
 line-length = 120
-target-version = ['py310', 'py311', 'py312', 'py313', 'py314']
+target-version = ['py311', 'py312', 'py313', 'py314', 'py315']
 extend-exclude = '^/bin/*'
 [tool.mypy]
 check_untyped_defs = true
@@ -33,15 +33,15 @@ authors = [{name="Tableau", email="github@tableau.com"}]
 license = "MIT"
 license-files = ["LICENSE"]
 readme = "res/README.md"
-requires-python = ">=3.10"  # https://devguide.python.org/versions/
+requires-python = ">=3.11"  # https://devguide.python.org/versions/
 classifiers = [
   "Programming Language :: Python",
   "Programming Language :: Python :: 3",
-  "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
-  "Programming Language :: Python :: 3.14"
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15"
 ]
 dependencies = [
     "appdirs",
