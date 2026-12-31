@@ -47,7 +47,7 @@ jobs:
       uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2.3.8
 
     - name: Comment on pull request with coverage
-      uses: MishaKav/pytest-coverage-comment@4cfb48edc8f875ac019afdcfd97c48d78ad2b723 # v1.13.1 (was @main)
+      uses: MishaKav/pytest-coverage-comment@a255dd87cfff6302226bd9fc87f2bee34666817d # v1.13.1 (was @main)
       continue-on-error: true
       with:
         pytest-coverage-path: ./pytest-coverage.txt
