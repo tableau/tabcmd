@@ -225,8 +225,9 @@ class Session:
                throw new ReportableException(m_i18n.getString("sessionoptions.errors.bad_proxy_format", proxyArg));
         """
         if self.proxy:
-            self.logger.debug("Setting http proxy: {}".format(self.proxy))
-            proxies = {"http": self.proxy}
+            self.logger.debug("Setting proxy: {}".format(self.proxy))
+            # requests picks the proxy by the URL scheme, so https servers (e.g. Tableau Cloud) need their own key
+            proxies = {"http": self.proxy, "https": self.proxy}
             http_options["proxies"] = proxies
         if self.no_proxy:
             # override any proxy that was set
